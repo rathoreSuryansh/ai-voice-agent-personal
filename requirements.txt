@@ -3,3 +3,6 @@ uvicorn[standard]>=0.30,<1
 python-dotenv>=1,<2
 livekit-api>=1.2,<2
 psycopg[binary]>=3.2,<4
+# The cloud worker installs the agent SDK from requirements-agent.txt.
+# Keep a conditional entry here for LiveKit CLI's root manifest detection.
+livekit-agents>=1.8,<2; python_version < "3.0"
