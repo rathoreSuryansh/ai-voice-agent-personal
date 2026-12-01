@@ -73,11 +73,12 @@ def init_db() -> None:
         """)
         db.execute("CREATE INDEX IF NOT EXISTS idx_slots_property ON slots(property_id, starts_at)")
         db.execute("CREATE INDEX IF NOT EXISTS idx_calls_started ON calls(started_at DESC)")
-        db.executemany(
-            """INSERT INTO properties (title, area, price_inr, bedrooms, area_sqft, property_type, description)
-               VALUES (%s, %s, %s, %s, %s, %s, %s) ON CONFLICT (title) DO NOTHING""",
-            SAMPLE_PROPERTIES,
-        )
+        with db.cursor() as cursor:
+            cursor.executemany(
+                """INSERT INTO properties (title, area, price_inr, bedrooms, area_sqft, property_type, description)
+                   VALUES (%s, %s, %s, %s, %s, %s, %s) ON CONFLICT (title) DO NOTHING""",
+                SAMPLE_PROPERTIES,
+            )
         first_day = datetime.now(IST).date() + timedelta(days=1)
         property_ids = [row["id"] for row in db.execute("SELECT id FROM properties")]
         slots = []
@@ -88,10 +89,11 @@ def init_db() -> None:
             for property_id in property_ids:
                 for hour in (11, 16):
                     slots.append((property_id, datetime(day.year, day.month, day.day, hour, tzinfo=IST).isoformat()))
-        db.executemany(
-            "INSERT INTO slots(property_id, starts_at) VALUES (%s, %s) ON CONFLICT (property_id, starts_at) DO NOTHING",
-            slots,
-        )
+        with db.cursor() as cursor:
+            cursor.executemany(
+                "INSERT INTO slots(property_id, starts_at) VALUES (%s, %s) ON CONFLICT (property_id, starts_at) DO NOTHING",
+                slots,
+            )
 
 
 def search_properties(area: str | None = None, max_price_inr: int | None = None, bedrooms: int | None = None, property_type: str | None = None) -> list[dict[str, Any]]:
