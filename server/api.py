@@ -3,10 +3,12 @@
 from contextlib import asynccontextmanager
 from datetime import timedelta
 import os
+import secrets
 from uuid import uuid4
 
 from dotenv import dotenv_values
-from fastapi import FastAPI, HTTPException, Query, Response
+from fastapi import FastAPI, HTTPException, Query, Request, Response
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from livekit import api as livekit_api
@@ -17,11 +19,26 @@ from . import store
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    if os.getenv("VERCEL") and not os.getenv("DATABASE_URL"):
+        raise RuntimeError("A hosted DATABASE_URL is required on Vercel.")
     store.init_db()
     yield
 
 
 app = FastAPI(title="Harbor Voice API", version="1.0.0", lifespan=lifespan)
+
+
+@app.middleware("http")
+async def protect_demo_api(request: Request, call_next):
+    if request.url.path.startswith("/api/") and request.url.path != "/api/health":
+        access_code = os.getenv("DEMO_ACCESS_CODE", "")
+        if os.getenv("DATABASE_URL") and not access_code:
+            return JSONResponse({"detail": "Set DEMO_ACCESS_CODE for the hosted dashboard."}, status_code=503)
+        if access_code and not secrets.compare_digest(request.headers.get("X-Demo-Access", ""), access_code):
+            return JSONResponse({"detail": "Enter the demo access code."}, status_code=401)
+    return await call_next(request)
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],

@@ -42,7 +42,11 @@ export default function VoicePanel({ visible, onSessionEnd }: { visible: boolean
 
     let room: Room | null = null
     try {
-      const response = await fetch('/api/voice/session', { method: 'POST' })
+      const accessCode = window.sessionStorage.getItem('harbor-access-code')
+      const response = await fetch('/api/voice/session', {
+        method: 'POST',
+        headers: accessCode ? { 'X-Demo-Access': accessCode } : {},
+      })
       if (!response.ok) {
         const body = await response.json().catch(() => ({}))
         throw new Error(body.detail || 'Could not start the voice session.')

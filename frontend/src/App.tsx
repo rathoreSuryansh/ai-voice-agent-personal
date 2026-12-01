@@ -11,7 +11,10 @@ type Call = { id: number; room_name: string; channel: string; status: string; ou
 type Stats = { properties: number; available_slots: number; bookings: number; calls: number; handoffs: number; avg_latency_ms: number | null; estimated_cost_usd: number | null }
 
 const api = async <T,>(path: string, init?: RequestInit): Promise<T> => {
-  const response = await fetch(`/api${path}`, init)
+  const accessCode = window.sessionStorage.getItem('harbor-access-code')
+  const headers = new Headers(init?.headers)
+  if (accessCode) headers.set('X-Demo-Access', accessCode)
+  const response = await fetch(`/api${path}`, { ...init, headers })
   if (!response.ok) {
     const error = await response.json().catch(() => ({}))
     throw new Error(error.detail || 'Request failed')
@@ -51,6 +54,8 @@ export default function App() {
   const [formSuccess, setFormSuccess] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
   const [voiceOpened, setVoiceOpened] = useState(false)
+  const [requiresAccess, setRequiresAccess] = useState(false)
+  const [accessInput, setAccessInput] = useState('')
 
   const refresh = async () => {
     try {
@@ -58,7 +63,12 @@ export default function App() {
         api<Property[]>('/properties'), api<Booking[]>('/bookings'), api<Call[]>('/calls'), api<Stats>('/overview'),
       ])
       setProperties(p); setBookings(b); setCalls(c); setStats(s); setError('')
-    } catch (e) { setError(e instanceof Error ? e.message : 'Could not connect to the API') }
+      setRequiresAccess(false)
+    } catch (e) {
+      const message = e instanceof Error ? e.message : 'Could not connect to the API'
+      if (message === 'Enter the demo access code.') setRequiresAccess(true)
+      setError(message)
+    }
     finally { setLoading(false) }
   }
 
@@ -94,6 +104,21 @@ export default function App() {
     { id: 'bookings' as Tab, label: 'Viewings', icon: CalendarDays },
     { id: 'calls' as Tab, label: 'Call history', icon: Headphones },
   ]
+
+  const unlock = async (event: FormEvent) => {
+    event.preventDefault()
+    window.sessionStorage.setItem('harbor-access-code', accessInput.trim())
+    await refresh()
+  }
+
+  if (requiresAccess) return <div className="access-page"><form className="access-card" onSubmit={unlock}>
+    <div className="brand"><div className="brand-mark"><Mic2 size={20} /></div><div><strong>harbor<span>.</span></strong><small>VOICE CONCIERGE</small></div></div>
+    <h1>Open the demo</h1><p>Enter the access code shared by the project owner to try the voice assistant and view bookings.</p>
+    <label htmlFor="demo-access-code">Demo access code</label>
+    <input id="demo-access-code" type="password" required value={accessInput} onChange={event => setAccessInput(event.target.value)} autoComplete="off" />
+    <button className="primary-button" type="submit">Open dashboard <ArrowRight size={16} /></button>
+    {error && <span className="form-error">{error}</span>}
+  </form></div>
 
   return <div className="app-shell">
     <aside className={`sidebar ${menuOpen ? 'open' : ''}`}>

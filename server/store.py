@@ -256,3 +256,22 @@ def dashboard_stats() -> dict[str, Any]:
             "avg_latency_ms": db.execute("SELECT ROUND(AVG(avg_latency_ms)) FROM calls WHERE avg_latency_ms IS NOT NULL").fetchone()[0],
             "estimated_cost_usd": db.execute("SELECT ROUND(SUM(estimated_cost_usd), 4) FROM calls WHERE estimated_cost_usd IS NOT NULL").fetchone()[0],
         }
+
+
+# A deployed API and a deployed voice worker need one durable database.
+# Keep SQLite for the local demo; DATABASE_URL selects the shared Postgres store.
+if os.getenv("DATABASE_URL"):
+    from .store_postgres import (
+        available_slots,
+        begin_call,
+        create_booking,
+        dashboard_stats,
+        finish_call,
+        get_property,
+        init_db,
+        list_bookings,
+        list_calls,
+        record_callback,
+        search_properties,
+        set_call_outcome,
+    )

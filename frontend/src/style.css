@@ -52,3 +52,12 @@
 @keyframes voice-pulse{50%{opacity:.4}}
 @media(max-width:1050px){.voice-layout{grid-template-columns:1fr}.voice-main-card{min-height:550px}.voice-transcript-card{min-height:280px}}
 @media(max-width:590px){.voice-main-card{min-height:530px;padding:20px 17px 25px}.voice-orb-stage{height:215px}.ring-outer{width:205px;height:205px}.ring-inner{width:158px;height:158px}.voice-orb{width:108px;height:108px}.voice-main-card h2{font-size:20px}.voice-helper{font-size:11px}.voice-side-heading{padding:17px}.voice-controls{width:100%}.voice-start{width:100%}}
+/* The hosted demo asks for a code before exposing bookings or paid voice sessions. */
+.access-page{min-height:100vh;display:grid;place-items:center;padding:24px;background:#f5f7fa}
+.access-card{width:min(100%,420px);display:flex;flex-direction:column;gap:16px;padding:36px;background:#fff;border:1px solid #e6ebf0;border-radius:22px;box-shadow:0 18px 60px rgba(22,41,61,.08)}
+.access-card .brand{margin-bottom:10px}
+.access-card h1{margin:0;font-size:30px;color:#172b3a}
+.access-card p{margin:0 0 8px;color:#60717d;line-height:1.6}
+.access-card label{font-weight:650;color:#213849}
+.access-card input{height:46px;border:1px solid #cbd5dd;border-radius:10px;padding:0 14px;font:inherit}
+.access-card .primary-button{justify-content:center}

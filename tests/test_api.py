@@ -72,6 +72,14 @@ def test_voice_session_requires_credentials(client, monkeypatch):
     assert "credentials" in response.json()["detail"]
 
 
+def test_hosted_demo_requires_access_code(client, monkeypatch):
+    monkeypatch.setenv("DEMO_ACCESS_CODE", "test-access-code")
+    assert client.get("/api/health").status_code == 200
+    assert client.get("/api/calls").status_code == 401
+    assert client.post("/api/voice/session").status_code == 401
+    assert client.get("/api/calls", headers={"X-Demo-Access": "test-access-code"}).status_code == 200
+
+
 def test_voice_session_scopes_token_and_dispatches_agent(client, monkeypatch):
     monkeypatch.setenv("LIVEKIT_URL", "wss://example.livekit.cloud")
     monkeypatch.setenv("LIVEKIT_API_KEY", "unit-test-key")

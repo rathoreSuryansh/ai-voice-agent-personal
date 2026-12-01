@@ -59,6 +59,17 @@ The dashboard asks its local Python API for a short-lived, room-specific token. 
 
 The worker dispatch name is `harbor-property-agent`. Match that name in any LiveKit dispatch rule.
 
+## Hosted demo
+
+The repository also supports a hosted deployment. Vercel serves the FastAPI API and built React dashboard, LiveKit Cloud runs the voice worker, and both processes use one hosted Postgres database. The local setup continues to use SQLite when `DATABASE_URL` is unset.
+
+1. Provision a Postgres database and obtain its connection URL. Set `DATABASE_URL` for both the Vercel project and the LiveKit Cloud agent. A Vercel Function cannot persist a SQLite database.
+2. Import the repository into Vercel from its root directory. `app.py` is the FastAPI entrypoint and `vercel.json` builds the frontend. Set `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, `DATABASE_URL`, and a strong `DEMO_ACCESS_CODE` as Vercel environment variables. Deploy the project after setting them.
+3. Deploy the repository's `Dockerfile` to the **same LiveKit Cloud project**. Set `DATABASE_URL` as a LiveKit agent secret. LiveKit Cloud injects the agent's LiveKit credentials; do not bake them into the image. The worker name remains `harbor-property-agent`.
+4. Open the Vercel URL, enter the demo access code, start a browser conversation, book a sample viewing, and verify that it appears in Viewings and Call history. Keep the access code private; it protects the token endpoint and stored customer details.
+
+The demo access code is required whenever `DATABASE_URL` is set. Do not expose a hosted database without it. This single shared code is suitable for a controlled portfolio demo, not for a real multi-user business. Add individual accounts, permissions, rate limits, and data retention rules before public customer traffic. The optional `HANDOFF_NUMBER` and a SIP provider are still needed for real phone calls.
+
 ## Real inbound phone calls
 
 A SIP provider supplies a callable number and routes it into LiveKit. Configure an inbound trunk and dispatch rule following the [LiveKit inbound call guide](https://docs.livekit.io/telephony/accepting-calls/workflow-setup/). For transfer, set `HANDOFF_NUMBER` in `.env.local` to the human agent's E.164 number such as `+919876543210`. The SIP provider must support call transfer. LiveKit managed US numbers currently do not support forwarding through `TransferSIPParticipant`.

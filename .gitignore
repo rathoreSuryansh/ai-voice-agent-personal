@@ -2,6 +2,7 @@
 .env.*
 !.env.example
 .venv/
+.vercel/
 venv/
 env/
 node_modules/
